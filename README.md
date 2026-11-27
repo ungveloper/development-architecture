@@ -8,7 +8,7 @@
 
 | 파일 | 설명 | 활용 방법 |
 | --- | --- | --- |
-| [MY_DEVELOPMENT_ARCHITECTURE.md](./MY_DEVELOPMENT_ARCHITECTURE.md) | 최신 정식 아키텍처 표준(현재 v1.0). 폴더·컴포넌트·상태·Tailwind·SEO·API·AI 수정 규칙을 포함 | 개발 설계와 코드 수정의 최우선 기준 |
+| [MY_DEVELOPMENT_ARCHITECTURE.md](./MY_DEVELOPMENT_ARCHITECTURE.md) | 최신 정식 아키텍처 표준(현재 v1.1). 폴더·컴포넌트·상태·Tailwind·SEO·API·AI 수정 규칙을 포함 | 개발 설계와 코드 수정의 최우선 기준 |
 | [AI_DEVELOPMENT_INSTRUCTIONS.md](./AI_DEVELOPMENT_INSTRUCTIONS.md) | ChatGPT에 전달할 간결한 실행 지침 | ChatGPT 프로젝트 지침에 넣어 활용 |
 | [FUTURE_UPDATE_BACKLOG.md](./FUTURE_UPDATE_BACKLOG.md) | 후속 버전에서 논의할 테스트·로깅·배포·보안 심화·성능 항목 | 규칙 업데이트 시 참조 |
 | [versions/v1.0.md](./versions/v1.0.md) | v1.0 확정 시점의 변경 전 원본 보관본 | 과거 버전 비교·보존 |
@@ -50,6 +50,16 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 > **참고:** GitHub 링크를 제공하는 것만으로 모든 AI 환경에서 파일을 자동으로 읽을 수 있는 것은 아닙니다. 문서에 접근할 수 없다면 Markdown 파일을 직접 첨부하세요. AI 개발 지침은 요약본이며 정식 아키텍처 문서를 우선합니다.
 
+## v1.1 구조 정정 사항
+
+- 일반 화면은 `app/(page)/` Route Group을 사용하고, 페이지 조립은 각 라우트의 `page.tsx`가 직접 수행합니다. `_ui/home/first.tsx`, `_ui/home/second.tsx`처럼 섹션 파일을 사용하며 `overview.tsx`·`section.tsx`는 기본적으로 만들지 않습니다.
+- Header·Footer는 `app/_components/header/index.tsx`, `app/_components/footer/index.tsx`를 사용합니다.
+- shadcn은 사용하는 프로젝트에서만 `app/_shadcn/`에 별도 관리합니다.
+- TS/TSX 내부 Import는 `@/` 절대 경로를 사용합니다. `tsconfig.json`의 `@/*`는 실제 `app` 또는 `src/app` 기준으로 매핑합니다.
+- `globals.css`의 기본 경로는 `app/_styles/globals.css`이며, shadcn을 사용하는 경우 `components.json`의 CSS 경로도 함께 갱신합니다.
+
+자세한 변경 이유와 예외는 [정식 아키텍처 문서](./MY_DEVELOPMENT_ARCHITECTURE.md)의 v1.1 변경 기록을 참고하세요.
+
 ## 적용 범위
 
 - 범용 개인 원칙: 책임 분리, 컴포넌트 최소 단위 설계, 의존성, 네이밍, AI 수정·보고 계약
@@ -58,10 +68,10 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 ## 버전 관리
 
-- 현재 정식 버전: **v1.0**
+- 현재 정식 버전: **v1.1**
 - 최신 규칙의 **고정 경로**는 `MY_DEVELOPMENT_ARCHITECTURE.md`, 최신 AI 지침의 고정 경로는 `AI_DEVELOPMENT_INSTRUCTIONS.md`입니다. 버전이 올라가도 파일명을 바꾸지 않습니다.
 - 이전 정식 버전은 `versions/vX.Y.md`에 원본으로 보존합니다. 또한 릴리스별 Git Tag(예: `v1.0`, `v1.1`)를 사용하면 당시 저장소 전체 상태를 다시 볼 수 있습니다.
-- v1.1 개정 시: 현재 문서 보관 → 최신 정식 문서 수정 → AI 지침과 README 동기화 → 보류 목록 갱신 → 커밋 및 태그 추가 순으로 진행합니다.
+- 차기 버전 개정 시: 현재 문서 보관 → 최신 정식 문서 수정 → AI 지침과 README 동기화 → 보류 목록 갱신 → 커밋 및 태그 추가 순으로 진행합니다.
 - Git 커밋 메시지는 **`추가: `**(새 기능), **`고침: `**(치명적 오류 수정), **`변경: `**(그 외 수정)을 사용합니다. 본 문서 구조 변경은 `변경:`을 사용합니다.
 - 미확정 확장 항목은 `FUTURE_UPDATE_BACKLOG.md`에 별도로 기록합니다.
 

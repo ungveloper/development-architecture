@@ -14,6 +14,15 @@
 
 완료: 현재 정식 문서는 [`MY_DEVELOPMENT_ARCHITECTURE.md`](./MY_DEVELOPMENT_ARCHITECTURE.md), 최초 확정 원본은 [`versions/v1.0.md`](./versions/v1.0.md)에 보관한다.
 
+## v1.1에서 확정된 구조 정정 (2026-11-27)
+
+- Route Group은 `(page)`를 기본으로 사용한다. `page.tsx`가 `_ui`의 개별 섹션을 직접 Import하여 조립한다. `overview.tsx`/`section.tsx`는 기본 생성하지 않는다.
+- 공통 Header/Footer는 `app/_components/<이름>/index.tsx` 구현 파일로 관리한다.
+- shadcn은 설치된 프로젝트에서만 `app/_shadcn`을 사용하고 CLI 경로를 일치시킨다.
+- TS/TSX의 내부 Import는 `@/` 절대 별칭으로 통일한다. 폰트 파일 경로·CSS 내부 import 등 도구 규약은 예외다.
+- 전역 CSS는 `app/_styles/globals.css`에 두고 실제 Root Layout에서 import한다.
+- v1.0은 `versions/v1.0.md`에 원본을 보관한다. 그 외 테스트·로깅·배포·보안 심화·성능 항목은 여전히 미확정이다.
+
 ## v1.0 이후 확장 후보 (미확정)
 
 | 주제 | 향후 결정할 항목 | 상태 |
