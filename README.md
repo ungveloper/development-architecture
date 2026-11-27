@@ -57,6 +57,7 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 - shadcn은 사용하는 프로젝트에서만 `app/_shadcn/`에 별도 관리합니다.
 - TS/TSX 내부 Import는 `@/` 절대 경로를 사용합니다. `tsconfig.json`의 `@/*`는 실제 `app` 또는 `src/app` 기준으로 매핑합니다.
 - `globals.css`의 기본 경로는 `app/_styles/globals.css`이며, shadcn을 사용하는 경우 `components.json`의 CSS 경로도 함께 갱신합니다.
+- 로컬 폰트를 사용하는 경우에만 실제 리소스는 `app/_fonts/<font-name>/`, 설정은 `app/_lib/fonts/<font-name>.ts`에 분리합니다.
 
 자세한 변경 이유와 예외는 [정식 아키텍처 문서](./MY_DEVELOPMENT_ARCHITECTURE.md)의 v1.1 변경 기록을 참고하세요.
 

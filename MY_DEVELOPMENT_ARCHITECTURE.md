@@ -100,6 +100,8 @@ app/
 ├── _styles/
 │   └── globals.css                # Tailwind 진입점·디자인 토큰
 ├── _lib/                           # 기술 연동 및 공통 설정
+│   └── fonts/                       # [선택] 로컬 폰트 설정
+│       └── paperlogy.ts            # 실제 사용하는 폰트명으로 구성
 ├── _data/                          # [필요 시] 정적 콘텐츠
 ├── _types/                         # [필요 시] 공유 타입
 ├── _utils/                         # [필요 시] 순수 함수
@@ -499,7 +501,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 - **[기본]** Tailwind 기본값을 우선 활용하고 디자인 시스템의 기본 토큰은 `_styles/globals.css`에 모은다. 실제로 복잡해지면 `_styles/colors.css`, `_styles/typography.css` 등으로 선택 분리한다.
 - **[선택]** 반복되는 프로젝트 특수값은 커스텀 토큰으로 확장하고, 일회성 값은 적절한 Tailwind 임의값을 활용할 수 있다.
 - **[필수]** 기존 프로젝트에 확립된 디자인 토큰·색상·다크 모드가 있다면 파일 이동 중에도 그대로 보존한다. CSS 파일 경로만 바꾸기 위해 스타일을 재설계하지 않는다.
-- **[선택]** 로컬 폰트 파일을 `app/_fonts/<font>/`에서 관리하고 `_lib/fonts.ts`에 설정을 둘 수 있다. `next/font/local`의 `src.path`는 별칭 Import 규칙과 별개로 경로를 확인한다.
+- **[선택]** 로컬 폰트를 사용하는 프로젝트에서만 실제 폰트 리소스(`.woff`, `.woff2` 등)를 `app/_fonts/<font-name>/`에, 폰트 설정 파일을 `app/_lib/fonts/<font-name>.ts`에 분리한다. 사용하지 않으면 폰트 관련 폴더·설정을 생성하지 않는다.
+- **[필수 — 로컬 폰트 사용 시]** 폰트 설정은 `next/font/local` 등으로 정의하고 Named Export를 사용한다. TypeScript/TSX 파일은 `@/app/_lib/fonts/<font-name>`처럼 절대 별칭으로 Import하며, `index.ts` 배럴 파일은 실제 필요할 때만 추가한다.
+- **[예외]** `next/font/local`의 `src.path`는 폰트를 정의한 `.ts` 파일의 위치에 상대적인 파일 경로다. 예를 들어 `app/_lib/fonts/paperlogy.ts`에서 `app/_fonts/paperlogy/400.woff2`를 가리킬 때는 `../../_fonts/paperlogy/400.woff2`를 사용한다. 변경 시 모든 굵기, `variable`, `display`, `preload` 등의 기존 설정을 유지하고 Layout의 Import 및 CSS 변수 참조를 확인한다.
 
 ### 12.2 색상 3계층 병행
 

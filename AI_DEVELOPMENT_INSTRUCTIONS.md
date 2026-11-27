@@ -48,7 +48,7 @@
 - shadcn **사용 프로젝트에서만** `app/_shadcn/components/ui`, `app/_shadcn/lib`를 사용한다. shadcn의 Named Export/Variant/생성 스타일은 동작과 재생성 호환성을 우선한다.
 - `components.json`의 `aliases`는 위 폴더를 가리키고, `tailwind.css`는 `app/_styles/globals.css`(또는 `src/app/_styles/globals.css`)와 일치시킨다.
 - 글로벌 CSS는 해당 Root Layout(`app/(page)/layout.tsx` 등 실제 레이아웃)에서 `import '@/app/_styles/globals.css'`로 불러온다.
-- 로컬 폰트 파일이 필요하다면 `app/_fonts`와 `_lib/fonts.ts`를 사용할 수 있다. `next/font/local`의 `src.path`는 파일 위치 기반 상대 경로가 예외로 허용된다.
+- 로컬 폰트 사용 시 실제 파일은 `app/_fonts/<font-name>/`, 설정은 `app/_lib/fonts/<font-name>.ts`로 분리하며, 미사용 프로젝트에 폴더를 생성하지 않는다. 폰트 설정은 Named Export, TS/TSX Import는 `@/app/_lib/fonts/<font-name>` 절대 별칭을 사용한다. `next/font/local`의 `src.path`만 설정 파일 위치 기준 상대 파일 경로를 사용한다.
 - 반환 타입을 `ReactNode`로 명시할 때는 `import type`을 사용한다. 명시 자체는 의무가 아니다.
 
 ## 요청 수행 절차

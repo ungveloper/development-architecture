@@ -10,7 +10,8 @@
 - **shadcn 선택 관리:** 사용 프로젝트에만 `app/_shadcn/components/ui`, `app/_shadcn/lib` 등 배치하고 `components.json` 경로 매핑. shadcn 생성 코드의 Named Export·Variant 호환성 유지.
 - **절대 Import:** 프로젝트 내부 TS/TSX Import는 `@/` 사용. 루트 `app`은 `@/* -> ./*`, `src/app`은 `@/* -> ./src/*` 매핑. `next/font/local` 파일 경로 등 기술상 예외 명시.
 - **글로벌 CSS:** `app/_styles/globals.css`에 배치, 해당 Root Layout에서 Import. shadcn의 `components.json.tailwind.css` 연동 필요.
-- **기타:** 필요한 경우 `_fonts` 폴더와 `_lib/fonts.ts` 사용; 명시적 `ReactNode`는 타입 전용 Import.
+- **기타:** 로컬 폰트를 사용하는 경우 `app/_fonts/<font-name>/` 리소스와 `app/_lib/fonts/<font-name>.ts` 설정을 분리; 명시적 `ReactNode`는 타입 전용 Import.
+- **폰트 폴더 규칙 보완(2026-11-27):** v1.1의 폰트 설정 단일 파일 예시를 역할별 폴더로 정정. 사용 프로젝트에만 적용하며 `next/font/local`의 파일 경로 및 Layout Import를 함께 검증.
 - 기존의 Tailwind 12그룹과 세부 정렬, SEO, 디자인 토큰, 인증·인가, AI 작업 정책은 유지.
 
 **출처:** 2026-11-27 첨부 `아카이브.zip`의 기존 페이지 라우트, `_ui`, `_components`, `_shadcn`, `tsconfig.json`, `components.json`, `app/globals.css`와 사용자의 직접 확정 규칙.
