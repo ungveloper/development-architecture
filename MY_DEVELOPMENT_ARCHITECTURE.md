@@ -162,7 +162,7 @@ app/(page)/page.tsx
 - **[필수]** `_ui/<페이지>/first.tsx`, `second.tsx`, `intro.tsx`처럼 **각 섹션 자체가 파일**이다. `section.tsx`라는 일반 이름을 강제하지 않는다. 실제 의미가 있다면 `hero.tsx`, `faq.tsx`처럼 역할명을 사용한다.
 - **[기본]** 섹션 내부의 카드·항목·필터 등 독립 하위 UI가 복잡해질 때만 하위 폴더·파일로 분리한다. 모든 섹션마다 폴더를 만들지 않는다.
 - **[기본]** `page.tsx`에서는 섹션 조립, 라우트 데이터 경계, 프레임워크가 요구하는 메타데이터 등을 처리한다. 상세한 UI 표현은 `_ui`가 맡는다.
-- **[필수]** 컴포넌트 내부에서 UI 최상위 실제 DOM에 고유 ID를 사용하는 기존 규칙은 그대로 유지한다.
+- **[필수]** 개발자 도구 탐색을 위한 DOM ID는 페이지 섹션·Header·Footer 등 **주요 부모 영역**의 최상위 DOM에 지정한다. 분리된 자식 컴포넌트마다 ID를 강제하지 않는다.
 
 ```tsx
 // app/(page)/page.tsx — 첨부 파일의 구조를 절대 경로로 정리한 예시
@@ -206,31 +206,34 @@ export default function First() {
 
 ## 5. DOM ID, HTML, 접근성
 
-### 5.1 DOM 식별 규칙
+### 5.1 DOM 식별 규칙 — 주요 부모 영역 중심
 
-- **[필수]** 독립적인 UI 컴포넌트가 최상위에 **실제 DOM 요소 하나**를 렌더링한다면 그 요소에 의미 있는 고유 `id`를 부여한다.
-- **[기본]** `id`는 소문자 영문 `kebab-case`이며 `페이지-섹션-역할-식별자`처럼 경로를 추적할 수 있게 구성한다.
-- **[필수]** 렌더된 **동일 문서 내 ID 중복 금지**. 반복 항목은 안정적인 데이터 식별자를 이용한다. 목록 인덱스는 가급적 쓰지 않는다.
-- **[기본]** 한 컴포넌트가 여러 곳에서 렌더링되면 `id`를 Props로 받아 호출자가 고유하게 제공한다.
-- **[필수]** 내부 `h3`, `p`, `button`, `div` 등에는 **모두 `id`를 강제하지 않는다.** 앵커·ARIA 연결·제어·추적이 필요할 때만 부여한다.
-- **[필수]** Fragment만 반환하거나 Provider처럼 최상위 DOM 자체가 없는 컴포넌트는 예외다. `id` 때문에 불필요한 DOM 래퍼를 만들지 않는다.
-- **[필수]** 기존 ID의 변경은 앵커 링크·JS 참조·테스트·ARIA 연결에 미치는 영향을 확인한다.
+- **[필수]** DOM `id`는 주로 **개발자 도구에서 페이지의 섹션·주요 부모 영역을 빠르게 검색하고 위치를 찾는 표식**으로 사용한다. React 코드를 작성할 때 `document.getElementById`로 DOM을 조회하기 위한 식별자를 기본 전제로 하지 않는다.
+- **[필수]** 페이지를 구성하는 `_ui`의 **독립 섹션 최상위 실제 DOM**에는 `home-first`, `products-faq`처럼 의미가 드러나는 `id`를 직접 명시한다. 공통 Header·Footer처럼 독립된 주요 부모 영역에도 `header`, `footer` 같은 ID를 둔다.
+- **[필수]** 그 부모 내부의 자식 UI는 **별도 컴포넌트로 분리되어 있어도 DOM `id`를 기본으로 부여하지 않는다.** Header 내부 `nav`·`li`, 카드·리스트 항목·버튼 등은 부모 ID를 기준으로 찾아가면 된다. 단지 컴포넌트의 최상위 DOM이라는 이유로 ID를 추가하지 않는다.
+- **[기본]** 탐색용 부모 ID는 개발자가 소스와 개발자 도구에서 바로 검색할 수 있는 **의미 있는 고정 문자열**을 우선한다. URL(`href`), 라벨, 배열 인덱스를 가공해 자동 생성하거나, 자식마다 `id` Props·데이터 필드를 전달하도록 강제하지 않는다.
+- **[필수]** 앵커 링크 대상, `<label htmlFor>`, `aria-labelledby`·`aria-controls` 등 **실제 연결·접근성·동작에 필요한 경우**에는 자식에도 ID를 부여할 수 있다. 그런 경우에만 충돌하지 않는 안정적인 식별자를 사용한다.
+- **[필수]** 실제로 부여한 DOM ID는 **동일 문서 안에서 중복되지 않아야 한다.** 부모 섹션을 한 화면에 여러 번 배치한다면 의미가 구분되는 ID를 사용한다.
+- **[필수]** React 목록의 `key`는 DOM `id`와 별개의 개념이다. 리스트 항목에 `key`가 필요하다는 이유로 HTML `id`까지 추가하지 않는다.
+- **[필수]** Fragment·Provider 등 실제 최상위 DOM이 없는 컴포넌트에 ID용 래퍼를 만들지 않는다. 자식 요소를 찾기 위해 불필요한 DOM도 추가하지 않는다.
+- **[필수]** **기존 ID를 삭제하거나 변경할 때**는 CSS ID 선택자·앵커 링크·ARIA 참조·스크립트·테스트 등 사용처를 확인한다. 기능상 실제 의존성이 있는 ID는 무조건 제거하지 않는다.
 
 ```tsx
-// _ui/products/list/card.tsx
-type ProductCardProps = {
-  id: string;
-  name: string;
-};
-
-export default function ProductCard({ id, name }: ProductCardProps) {
+// app/_components/header/index.tsx — 부모 영역에만 탐색용 ID 지정
+export default function Header() {
   return (
-    <article id={id}>
-      <h3>{name}</h3>
-    </article>
+    <header id="header">
+      <nav aria-label="주 메뉴">
+        <ul>
+          <li><a href="/tools">업무 도구</a></li>
+        </ul>
+      </nav>
+    </header>
   );
 }
 ```
+
+하위 항목을 `HeaderNavItem` 컴포넌트로 분리해도 `<li>`에 DOM ID를 새로 만들 필요는 없다. 개발자 도구에서 `#header`로 Header 영역을 찾고 그 아래 요소를 탐색한다.
 
 ### 5.2 시맨틱 HTML·접근성·SEO 우선
 
@@ -339,7 +342,7 @@ import type { Product } from '@/app/_types/products/product';
 | 모듈 수준 고정 설정 상수 | `UPPER_SNAKE_CASE` | `MAX_RETRY_COUNT` |
 | 일반 지역 상수 | `camelCase` | `visibleProducts` |
 | API 오류 코드 | `UPPER_SNAKE_CASE` | `PRODUCT_NOT_FOUND` |
-| DOM ID | 의미 있는 `kebab-case` | `products-list-card-123` |
+| DOM ID | 주요 부모 영역에 의미 있는 `kebab-case` | `home-first`, `products-faq`, `header` |
 
 프레임워크가 지정한 `page.tsx`, `layout.tsx`, `route.ts`, `loading.tsx`, `error.tsx`, `not-found.tsx` 등은 예외가 아니라 프레임워크 표준 파일명이다.
 
@@ -761,7 +764,7 @@ export default function ProductsPage() {
 
 ### UI·스타일·검색
 
-- [ ] 실제 최상위 DOM이 있는 독립 UI에 고유 `id`가 있는가?
+- [ ] 페이지 섹션·Header·Footer 등 주요 부모 영역에 검색하기 쉬운 고유 `id`가 있으며, 불필요한 자식 DOM ID를 강제하지 않았는가?
 - [ ] 시맨틱 HTML과 기본 접근성이 적절한가?
 - [ ] 서버 우선·최소 Client 경계를 지켰는가?
 - [ ] Tailwind **12개 그룹 내부 정렬 및 Typography 최신 순서**를 지켰는가?
@@ -804,6 +807,7 @@ export default function ProductsPage() {
 - **확정:** 내부 TS/TSX Import는 `@/` 절대 별칭으로 통일. 루트 `app`과 `src/app`의 `paths` 매핑을 구분하며 기술적으로 필요한 파일 경로는 예외.
 - **확정:** 글로벌 CSS는 `app/_styles/globals.css`를 기본으로 사용하고 Root Layout에서 가져온다. shadcn CLI CSS 설정도 동기화한다.
 - **보완:** ReactNode 타입 import, `index.tsx` 구현 파일, 선택적 로컬 폰트의 예외를 명시한다.
+- **DOM ID 기준 보완(2026-11-27):** 개발자 도구에서 찾기 쉬운 주요 부모 섹션·Header·Footer에만 기본 탐색용 ID를 부여한다. 분리된 자식 컴포넌트의 최상위 DOM에는 ID를 강제하지 않으며, 접근성·앵커 등 실제 참조가 있을 때만 예외적으로 사용한다.
 - **유지:** Tailwind 12개 정렬 그룹·Typography 최신 순서, 디자인 토큰, SEO, 인증·보안 기본 원칙은 변경하지 않는다.
 
 ## 결정 출처 요약
@@ -812,7 +816,7 @@ export default function ProductsPage() {
 
 | 인터뷰/결정 | 최종 선택 |
 |---|---|
-| 1~5 | 최소 단위 컴포넌트 분리, 최상위 DOM ID, `_ui`/`_components` 분리, 기능별 폴더 (v1.1에서 섹션 단일 파일 우선으로 정정), `_data`/`_types` 역할별 분리 |
+| 1~5 | 최소 단위 컴포넌트 분리, 주요 부모 섹션 중심 DOM ID(v1.1 보완), `_ui`/`_components` 분리, 기능별 폴더 (v1.1에서 섹션 단일 파일 우선으로 정정), `_data`/`_types` 역할별 분리 |
 | 6~8 | `_utils`·`_lib`·`_hooks`·`_services` 역할 구분, 필요할 때 하위 폴더, 엄격한 의존성 방향 |
 | 9~14 | v1.0 당시 가까운 내부는 상대 import, 역할 경계는 절대 import (v1.1에서 전부 절대 별칭으로 개정), Server 우선, 경로 중심 네이밍 (v1.1에서 섹션명 파일 사용으로 정정), 역할별 네이밍, UI Default·그 외 Named Export, 선택적 배럴 |
 | 15~19 | Props 기본, 최소 범위 상태, UI·URL·서버 Source of Truth 구분, 선택적 캐싱·명시적 실패 처리, 라우트/섹션 상태 UI 분리 |

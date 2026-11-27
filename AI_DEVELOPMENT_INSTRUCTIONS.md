@@ -14,7 +14,7 @@
 - `page.tsx`가 `_ui/<페이지>/<섹션명>.tsx`를 직접 Import하고 섹션의 호출 순서를 조립한다. `overview.tsx`·`section.tsx` 중간 파일을 기본 생성하지 않는다.
 - `_ui`는 **페이지 전용 섹션**, `_components`는 **실제로 여러 페이지·레이아웃에서 재사용하는 UI**다. Header·Footer는 `app/_components/header/index.tsx`, `app/_components/footer/index.tsx`처럼 둔다. `index.tsx` 구현 파일은 배럴(`index.ts`)과 구분한다.
 - 정적 데이터 `_data`, 공유 타입 `_types`, 순수 유틸 `_utils`, 기술·SDK `_lib`, React Hook `_hooks`, 비즈니스 로직 `_services`로 책임을 분리한다. 복잡한 입력 스키마 `_schemas`는 필요할 때만 만든다. 글로벌 CSS는 `app/_styles/globals.css`로 관리하고 Root Layout에서 절대 경로로 Import한다.
-- UI의 실제 최상위 DOM에 고유한 의미적 `id`를 부여한다. 반복 ID 중복 금지. DOM 없는 Fragment/Provider는 예외이고 내부 DOM에는 ID를 강제하지 않는다.
+- DOM `id`는 개발자 도구에서 페이지의 **주요 부모 섹션**을 찾기 위한 표식이다. `_ui` 독립 섹션의 최상위 DOM과 Header·Footer 등 주요 부모 영역에는 의미 있는 고정 ID를 직접 부여한다. `nav`·`li`·카드 등 **자식 컴포넌트에는 최상위 DOM이어도 ID를 강제하지 않는다.** `href`·라벨·인덱스로 탐색용 ID를 자동 생성하지 않는다. 앵커·label·ARIA 등 실제 연결에 필요한 자식 ID는 예외로 허용하며 중복을 방지한다. React `key`는 DOM ID가 아니다.
 - 시맨틱 HTML과 기본 접근성 준수. 공개 사이트는 SEO 우선: 페이지 메타데이터·제목 계층·링크·이미지·렌더링을 점검한다. 공통 SEO 생성은 `_lib/seo`, 페이지는 이를 적용한다. JSON-LD는 필요한 페이지에서만 사용한다.
 - **프로젝트 내부 모든 TS/TSX Import는 `@/` 절대 경로 사용(상대 Import 금지).** 루트 `app`이면 `"@/*": ["./*"]`, `src/app`이면 `"@/*": ["./src/*"]`. 타입은 `import type`. 기술적으로 상대 파일 경로가 필요한 도구는 예외. 의존성 역전·순환 참조 금지.
 - UI의 대표 React 컴포넌트는 Default Export, 함수·Hook·서비스·데이터·타입은 Named Export. `index.ts` 배럴은 명확한 공개 API가 필요할 때만 사용한다.
