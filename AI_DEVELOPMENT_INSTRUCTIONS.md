@@ -12,7 +12,7 @@
 - 각 책임의 경계를 명확히 하고 컴포넌트는 **의미 있는 최소 단위로 적극 분리**한다. 불필요한 추상화·폴더 깊이는 만들지 않는다.
 - Next.js: 일반 화면의 Route Group은 `(page)`, API는 `(api)`로 분류한다. `_ui/page/`처럼 Route Group을 단순 반복하는 하위 폴더는 생성하지 않는다.
 - `page.tsx`가 `_ui/<페이지>/<섹션명>.tsx`를 직접 Import하고 섹션의 호출 순서를 조립한다. `overview.tsx`·`section.tsx` 중간 파일을 기본 생성하지 않는다.
-- `_ui/<페이지>`는 `page.tsx`가 직접 조립하는 **최상위 섹션**만 담당한다. 섹션·페이지 내부 하위 UI는 `_components/<페이지>/`에 두고, 여러 페이지·레이아웃에서 실제 재사용할 때 `_components/common/`으로 승격한다. Header·Footer는 `app/_components/common/header/index.tsx`, `app/_components/common/footer/index.tsx`에 둔다. Header만 쓰는 `nav-item.tsx`는 `common/header/`에 둔다.
+- `_ui/<페이지>`는 `page.tsx`에서 직접 조립하는 **최상위 섹션과 해당 페이지 전용 하위 컴포넌트 모두** 담당한다. 카드·필터·아이템도 페이지 전용이라면 `_ui/<페이지>/` 또는 그 섹션별 하위 폴더에 둔다. 여러 페이지·레이아웃에서 실제 재사용하는 UI만 `_components/common/`으로 승격한다. Header·Footer는 `app/_components/common/header/index.tsx`, `app/_components/common/footer/index.tsx`에 둔다. Header만 쓰는 `nav-item.tsx`는 `common/header/`에 둔다.
 - 정적 데이터 `_data`, 공유 타입 `_types`, 순수 유틸 `_utils`, 기술·SDK `_lib`, React Hook `_hooks`, 비즈니스 로직 `_services`로 책임을 분리한다. 복잡한 입력 스키마 `_schemas`는 필요할 때만 만든다. 글로벌 CSS는 `app/_styles/globals.css`로 관리하고 Root Layout에서 절대 경로로 Import한다.
 - **역할별 범위 규칙:** `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`도 각 역할 아래에 `<페이지>/` 또는 `common/`을 사용한다. 한 페이지 전용 파일은 해당 페이지 폴더에 두고, 실제 여러 페이지/레이아웃에서 재사용할 때에만 `common/`으로 옮긴다. `common`은 페이지 전용 코드를 참조하지 않는다. 기존 파일 사용처와 `@/` Import를 모두 갱신한다.
 - DOM `id`는 개발자 도구에서 페이지의 **주요 부모 섹션**을 찾기 위한 표식이다. `_ui` 독립 섹션의 최상위 DOM과 Header·Footer 등 주요 부모 영역에는 의미 있는 고정 ID를 직접 부여한다. `nav`·`li`·카드 등 **자식 컴포넌트에는 최상위 DOM이어도 ID를 강제하지 않는다.** `href`·라벨·인덱스로 탐색용 ID를 자동 생성하지 않는다. 앵커·label·ARIA 등 실제 연결에 필요한 자식 ID는 예외로 허용하며 중복을 방지한다. React `key`는 DOM ID가 아니다.
@@ -57,7 +57,7 @@
 1. 현 구조·요청 범위·사용 중인 공통 자산을 파악한다.
 2. 확정된 구조를 따르는 범위에서 **관련 코드의 적극적인 리팩토링을 허용**한다.
 3. 확정 규칙 밖의 개선·새 기술·무관한 대규모 재편은 **변경하지 말고 별도로 제안**한다.
-4. 신규 최상위 섹션은 `_ui/<페이지>/<섹션명>.tsx`로 만들고 `page.tsx`에서 직접 호출한다. 하위 UI는 `_components/<페이지>/`, 여러 페이지 공용 UI는 `_components/common/`에 둔다. 데이터·타입·유틸·라이브러리·Hook·서비스·스키마에도 같은 범위 규칙을 적용한다. shadcn 사용 프로젝트는 `app/_shadcn`과 CLI `components.json` 경로를 유지한다.
+4. 신규 섹션 파일이 하나면 `_ui/<페이지>/<섹션명>.tsx`, 섹션 관련 파일이 2개 이상이면 `_ui/<페이지>/<섹션명>/index.tsx`와 하위 UI를 동일 폴더에 둔다. `<섹션명>.tsx`와 동명 폴더를 동시에 두지 않는다. 각 `page.tsx`는 `@/app/_ui/<페이지>/<섹션명>`을 직접 Import한다. 공용 UI는 `_components/common/`에 둔다. 데이터·타입·유틸·라이브러리·Hook·서비스·스키마는 각 역할의 `<페이지>/` / `common/` 구분을 적용한다. shadcn 사용 프로젝트는 `app/_shadcn`과 CLI `components.json` 경로를 유지한다.
 5. 실제 실행 가능한 범위의 **아키텍처 점검 → 타입 검사 → 린트 → 관련 테스트 → 필요한 경우 빌드** 순서로 검증한다.
 6. **작업 요약 / 신규·수정·삭제 파일 / 아키텍처 적용 판단 / 검사 결과(통과·실패·미실행) / 잔여 위험 / 추가 개선 제안**을 구분하여 보고한다.
 7. 실행하지 않은 검사를 성공했다고 말하지 않는다. 알 수 없는 데이터·디자인·좌표·라우트는 임의로 완성하지 않는다.

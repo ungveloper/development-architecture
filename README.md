@@ -53,8 +53,8 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 ## v1.2 적용 구조 (v1.1 정정 포함)
 
-- 일반 화면은 `app/(page)/` Route Group을 사용하고, 페이지 조립은 각 라우트의 `page.tsx`가 직접 수행합니다. `_ui/home/first.tsx`, `_ui/home/second.tsx`처럼 섹션 파일을 사용하며 `overview.tsx`·`section.tsx`는 기본적으로 만들지 않습니다.
-- Header·Footer는 `app/_components/common/header/index.tsx`, `app/_components/common/footer/index.tsx`를 사용합니다. 페이지 전용 하위 UI는 `_components/home/`, `_components/about/` 등에 둡니다.
+- 일반 화면은 `app/(page)/` Route Group을 사용하고, 페이지 조립은 각 라우트의 `page.tsx`가 직접 수행합니다. 단일 파일 섹션은 `_ui/home/second.tsx`, 관련 파일이 여러 개인 섹션은 `_ui/home/first/index.tsx`와 `_ui/home/first/feature-card.tsx`처럼 한 폴더로 묶습니다. `first.tsx`와 `first/`를 함께 만들지 않으며 `overview.tsx`·`section.tsx`도 기본 생성하지 않습니다.
+- Header·Footer는 `app/_components/common/header/index.tsx`, `app/_components/common/footer/index.tsx`를 사용합니다. 페이지 전용 섹션과 하위 UI는 모두 `_ui/home/`, `_ui/about/` 등에 두며, 실제 공용 UI만 `_components/common/`으로 승격합니다.
 - shadcn은 사용하는 프로젝트에서만 `app/_shadcn/`에 별도 관리합니다.
 - TS/TSX 내부 Import는 `@/` 절대 경로를 사용합니다. `tsconfig.json`의 `@/*`는 실제 `app` 또는 `src/app` 기준으로 매핑합니다.
 - `globals.css`의 기본 경로는 `app/_styles/globals.css`이며, shadcn을 사용하는 경우 `components.json`의 CSS 경로도 함께 갱신합니다.

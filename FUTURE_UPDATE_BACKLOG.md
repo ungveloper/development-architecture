@@ -18,7 +18,7 @@
 
 - Route Group은 `(page)`를 기본으로 사용한다. `page.tsx`가 `_ui`의 개별 섹션을 직접 Import하여 조립한다. `overview.tsx`/`section.tsx`는 기본 생성하지 않는다.
 - 공통 Header/Footer는 v1.2부터 `app/_components/common/<이름>/index.tsx` 구현 파일로 관리한다.
-- v1.2에서 `_ui` 최상위 섹션과 `_components/<페이지>` 하위 UI, `_components/common` 다중 페이지 공유 UI의 책임을 구분했다. `_data`·`_types`·`_utils`·`_lib`·`_hooks`·`_services`·`_schemas`에도 동일한 페이지별 / common 분류 기준을 적용한다.
+- v1.2 정정: `_ui/<페이지>`가 최상위 섹션과 페이지 전용 하위 UI를 함께 관리한다. 단독 섹션은 `<섹션>.tsx`, 관련 파일이 여러 개인 섹션은 `<섹션>/index.tsx`와 형제 파일로 구성하며 동명 파일·폴더는 병행하지 않는다. `_components/common`은 여러 페이지·레이아웃 공용 UI만 관리하고 `_data`·`_types`·`_utils`·`_lib`·`_hooks`·`_services`·`_schemas`는 각 역할 내에서 페이지별 / common 기준을 적용한다.
 - shadcn은 설치된 프로젝트에서만 `app/_shadcn`을 사용하고 CLI 경로를 일치시킨다.
 - TS/TSX의 내부 Import는 `@/` 절대 별칭으로 통일한다. 폰트 파일 경로·CSS 내부 import 등 도구 규약은 예외다.
 - 전역 CSS는 `app/_styles/globals.css`에 두고 실제 Root Layout에서 import한다.
