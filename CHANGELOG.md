@@ -1,5 +1,16 @@
 # 개인 개발 아키텍처 변경 기록
 
+## v1.2 — 2026-11-30
+
+**분류:** `변경:` — 각 역할별 코드의 페이지 소유 영역과 공통 재사용 영역을 명시.
+
+- `_components/home/`, `_components/about/`는 각 페이지에서만 사용되는 하위 UI. 실제 다중 페이지·레이아웃에서 사용되면 `_components/common/`으로 승격한다.
+- Header·Footer는 `_components/common/header/index.tsx`, `_components/common/footer/index.tsx`; Header 전용 nav-item은 `common/header/` 내부에 유지한다.
+- `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`에도 동일한 `<페이지>/` / `common/` 원칙 적용. 기존 공용 SEO·Fonts·Auth·Env는 `_lib/common/`의 기능별 하위 폴더에서 관리한다.
+- 페이지 진입 `page.tsx`가 `_ui/<페이지>/<섹션명>.tsx`를 직접 조립하는 기존 결정은 유지. `_components`는 그 하위 UI를 맡는다.
+- `_shadcn`, `_fonts`, `_styles/globals.css`, 라우트 특수 파일은 프레임워크·생성 도구 예외로 유지한다. 개별 애플리케이션 프로젝트의 파일 이동은 별도 검증 후 수행한다.
+- 기존 v1.1 문서는 `versions/v1.1.md`에 보존한다.
+
 ## v1.1 — 2026-11-27
 
 **분류:** `변경:` — 확정된 개인 개발 방식과 문서의 충돌을 바로잡고 적용 기준을 보완함.

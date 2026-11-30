@@ -1,10 +1,10 @@
-# 개인 개발 아키텍처 표준 v1.1
+# 개인 개발 아키텍처 표준 v1.2
 
-> **최신 문서의 고정 경로:** `MY_DEVELOPMENT_ARCHITECTURE.md` — 버전 업 시 파일명은 유지한다. 기존 v1.0 원본은 [`versions/v1.0.md`](./versions/v1.0.md)에 보관한다.
+> **최신 문서의 고정 경로:** `MY_DEVELOPMENT_ARCHITECTURE.md` — 버전 업 시 파일명은 유지한다. 직전 v1.1은 [`versions/v1.1.md`](./versions/v1.1.md), 최초 v1.0은 [`versions/v1.0.md`](./versions/v1.0.md)에 보존한다.
 
 > **문서 성격:** 개발자 개인의 범용 설계 규칙. 특정 서비스·브랜드·프로젝트에 종속되지 않는다.  
-> **최초 확정일:** 2026-11-20 · **v1.1 개정일:** 2026-11-27  
-> **상태:** v1.1 확정 — v1.0 인터뷰 규칙 유지 및 실제 첨부 코드 기준 구조 정정  
+> **최초 확정일:** 2026-11-20 · **v1.2 개정일:** 2026-11-30  
+> **상태:** v1.2 확정 — 역할별 폴더에 페이지별 / common 사용 범위 구분 추가. v1.1의 페이지 직접 조립·DOM ID 규칙 유지  
 > **주 적용 환경:** TypeScript / React / Next.js App Router / Tailwind CSS. 프레임워크 전용 규칙은 명시적으로 구분한다.  
 > **핵심 목표:** 사람과 AI가 같은 파일 배치·책임 분리·코드 변경 기준을 사용하도록 한다.
 
@@ -61,7 +61,7 @@
 3. **[필수] 구조의 예측 가능성:** 파일이 어떤 기능에 속하는지 경로로 추적할 수 있게 한다.
 4. **[필수] 의존성 방향 유지:** 하위 공통 계층이 자신을 호출하는 페이지 UI에 의존하지 않는다. 순환 참조를 금지한다.
 5. **[기본] 불필요한 깊이·추상화 배제:** 역할이 명확하다고 빈 폴더를 만들거나, 작은 코드마다 독립 폴더·라이브러리를 만들지 않는다.
-6. **[기본] 실제 재사용 시 공통화:** 향후 재사용 가능성만으로 성급히 공통화하지 않는다. 단, 이미 존재하는 적합한 공통 컴포넌트는 우선 재사용한다.
+6. **[필수] 페이지별 우선, 재사용 시 common 승격:** 신규 코드의 책임 소유자가 한 페이지이면 각 역할 폴더의 `<페이지>/`에 둔다. 여러 페이지/레이아웃에서 실제 공유하는 코드는 `<역할>/common/`에 배치한다. 이미 적합한 common 구현이 있다면 우선 재사용한다.
 7. **[필수] 검색엔진 친화적 공개 웹페이지:** 시맨틱 HTML, SEO, 서버가 읽을 수 있는 핵심 콘텐츠를 고려한다. SEO 성과 자체를 보장하지는 않는다.
 8. **[필수] AI의 수정 기준:** 확정 규칙 내의 관련 코드는 적극 개선할 수 있지만, 규칙을 벗어나는 제안·무관한 대규모 재구성은 사전 승인 없이 시행하지 않는다.
 
@@ -69,59 +69,63 @@
 
 ### 3.1 기본 구조 (Next.js App Router)
 
-아래는 **프로젝트 루트에 `app/`이 있는 경우**의 예시다. Next.js가 지원하는 `src/app/` 구조도 가능하며, 그때는 경로 별칭을 `src` 기준으로 맞춘다. 사용하지 않는 폴더는 만들지 않는다.
+아래는 프로젝트 루트에 `app/`이 있는 예시다. `src/app`을 쓰면 모든 앱 경로 앞에 `src/`를 붙이고 기존 `@/*` 경로 별칭을 유지한다. **사용하지 않는 기능·역할 폴더를 미리 생성하지 않는다.**
 
 ```text
 app/
 ├── (page)/
-│   ├── layout.tsx                 # 이 그룹이 Root Layout인 프로젝트의 예
-│   ├── page.tsx                   # First, Second 등 섹션을 직접 호출
-│   └── products/
-│       └── page.tsx              # 해당 페이지의 UI 섹션을 직접 조립
-├── (api)/
-│   └── api/products/route.ts
-├── _ui/                            # 각 페이지의 독립 섹션 UI
-│   ├── home/
-│   │   ├── first.tsx
-│   │   ├── second.tsx
-│   │   └── intro.tsx
-│   └── products/
-│       ├── hero.tsx
-│       ├── list.tsx
-│       ├── faq.tsx
-│       └── faq/item.tsx           # 복잡해질 때만 하위 UI 분리
-├── _components/                    # 실제로 여러 페이지/레이아웃에서 공유하는 UI
-│   ├── header/index.tsx
-│   └── footer/index.tsx
-├── _shadcn/                        # [선택] shadcn을 사용하는 경우에만
-│   ├── components/ui/
-│   └── lib/utils.ts
-├── _fonts/                         # [선택] 로컬 폰트 파일
-├── _styles/
-│   └── globals.css                # Tailwind 진입점·디자인 토큰
-├── _lib/                           # 기술 연동 및 공통 설정
-│   └── fonts/                       # [선택] 로컬 폰트 설정
-│       └── paperlogy.ts            # 실제 사용하는 폰트명으로 구성
-├── _data/                          # [필요 시] 정적 콘텐츠
-├── _types/                         # [필요 시] 공유 타입
-├── _utils/                         # [필요 시] 순수 함수
-├── _hooks/                         # [필요 시] React Hook
-├── _services/                      # [필요 시] 비즈니스 서비스
-└── ...                             # 그 외 필요한 역할만 추가
+│   ├── layout.tsx
+│   ├── page.tsx                     # _ui/home 섹션 직접 조립
+│   └── about/page.tsx               # _ui/about 섹션 직접 조립
+├── (api)/api/                       # 실제 API가 있을 때
+├── _ui/                             # 페이지를 구성하는 최상위 독립 섹션만
+│   ├── home/first.tsx
+│   ├── home/second.tsx
+│   └── about/intro.tsx
+├── _components/                     # 페이지·레이아웃 UI의 하위 컴포넌트
+│   ├── home/feature-card.tsx         # 홈에서만 사용
+│   ├── about/member-card.tsx         # About에서만 사용
+│   └── common/                      # 실제 여러 페이지/레이아웃에서 사용
+│       ├── header/
+│       │   ├── index.tsx
+│       │   └── nav-item.tsx
+│       └── footer/index.tsx
+├── _data/
+│   ├── home/                        # 홈 전용 데이터 (필요 시)
+│   └── common/header/navs.ts       # 공용 Header 메뉴 데이터 (필요 시)
+├── _types/
+│   ├── home/                        # 홈에서 여러 파일이 공유하는 타입
+│   └── common/header/nav-item.ts   # 공용 Header 메뉴 타입
+├── _utils/
+│   ├── home/                        # 홈 전용 순수 함수 (필요 시)
+│   └── common/format-currency.ts    # 페이지 간 공용 순수 함수
+├── _lib/
+│   ├── home/                        # 홈 전용 기술 연동 (필요 시)
+│   └── common/                      # 페이지 간 공용 기술 계층
+│       ├── seo/metadata.ts
+│       ├── fonts/paperlogy.ts       # 해당 폰트 사용 시
+│       ├── auth/                    # 인증 사용 시
+│       └── env/server.ts           # 서버 환경변수 관리 시
+├── _hooks/                           # 필요 시 home/, about/, common/
+├── _services/                        # 필요 시 home/, about/, common/
+├── _schemas/                         # 필요 시 home/, about/, common/
+├── _shadcn/                          # [선택] CLI 관리 경로 (별도 예외)
+├── _fonts/                           # [선택] 실제 .woff2 리소스 (별도 예외)
+└── _styles/globals.css              # 글로벌 CSS 진입점 (별도 예외)
 
-components.json                     # [shadcn 사용 시] 루트에서 경로 지정
-tsconfig.json                       # @/* 절대 import 별칭 지정
+tsconfig.json                        # @/* 프로젝트 루트 별칭
+components.json                      # [shadcn 사용 시] CLI 경로 설정
 ```
 
-**확정된 조립 구조:** `app/(page)/page.tsx`가 `_ui/home/first.tsx`, `_ui/home/second.tsx` 같은 독립 섹션을 직접 불러온다. `overview.tsx`나 `section.tsx`라는 중간 파일을 필수로 생성하지 않는다.
+**조립 책임은 유지한다.** 각 `page.tsx`가 `_ui/<페이지>/<섹션명>.tsx`를 직접 호출하며, `_components/<페이지>`는 섹션 내부에서 사용하는 독립 하위 UI를 관리한다. `overview.tsx`나 `section.tsx`는 기본 생성 파일이 아니다.
 
 ### 3.2 경로 규칙
 
 - **[필수]** 앱 내 최상위 **비라우트 책임 폴더**는 `_ui`, `_components`, `_data`처럼 `_` 접두사로 구분한다.
 - **[필수]** `(page)`, `(api)`, `(admin)`은 URL에 나타나지 않는 Next.js **Route Group**으로, 라우트 파일을 분류하는 목적이다. `(api)/api/.../route.ts`에서 URL은 `/api/...`이다.
-- **[필수]** 일반 화면의 Route Group 이름은 `(page)`를 기본으로 한다. `_ui/page`, `_data/page`, `_types/page`처럼 그룹명을 단순 반복하는 폴더를 만들지 않고 `_ui/products`처럼 실제 페이지·기능으로 구성한다.
+- **[필수]** 일반 화면의 Route Group 이름은 `(page)`를 기본으로 한다. `_ui/page`, `_data/page`, `_types/page`처럼 그룹명을 단순 반복하는 폴더를 만들지 않고 `_ui/products`·`_components/products`처럼 실제 페이지·기능으로 구성한다.
 - **[선택]** 사이트·관리자의 실제 UI 경로가 충돌할 때에는 해당 역할 폴더 안에서 `admin/` 같은 구분용 네임스페이스를 도입한다. 무조건 추가하지 않는다.
-- **[기본]** `_ui/home/first.tsx`처럼 페이지별 디렉터리에 섹션을 **역할·의미에 맞는 파일명**으로 직접 둔다. 하위 요소가 늘면 `_ui/home/first/...`처럼 필요할 때만 세분화한다. `overview.tsx`나 `section.tsx`라는 고정 파일명을 강제하지 않는다.
+- **[기본]** `_ui/home/first.tsx`처럼 페이지별 디렉터리에 최상위 섹션을 역할·의미에 맞는 파일명으로 둔다. 섹션 내부 하위 UI는 `_components/home/first/...` 또는 `_components/home/...`에 분리한다. `overview.tsx`나 `section.tsx`를 강제하지 않는다.
 - **[필수]** 폴더 깊이가 늘어난다는 이유만으로 책임을 섞거나, 책임을 나누겠다는 이유만으로 의미 없는 디렉터리 계층을 만들지 않는다.
 
 ### 3.3 shadcn 전용 폴더 — 선택 적용
@@ -148,61 +152,61 @@ tsconfig.json                       # @/* 절대 import 별칭 지정
 - **[필수]** shadcn CLI가 생성한 컴포넌트의 **Named Export, Variant 구성, 도구가 요구하는 클래스 문자열**은 무조건 일반 `_components`의 Default Export / Tailwind 서식 규칙으로 일괄 변환하지 않는다. 버전·동작과 CLI 재생성 호환성을 우선한다.
 - **[기본]** 프로젝트 UI에서는 `@/app/_shadcn/components/ui/button`처럼 별칭으로 사용한다. 프로젝트 전용 공통 Header·Footer 등은 `_shadcn`이 아니라 `_components`에서 관리한다.
 
+### 3.4 역할 폴더의 페이지별 / common 사용 범위 — 필수
+
+- **[필수]** `_components`, `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`는 실제 사용하는 역할 폴더 아래에서 **`home/`, `about/`, `products/` 등 소유 페이지·기능 영역**과 **`common/` 공유 영역**을 구분한다. 역할 폴더가 아직 필요 없으면 만들지 않는다.
+- **[필수]** 새 모듈이 한 페이지·기능 영역에서만 쓰이면 해당 영역 폴더에 둔다. **실제로 두 개 이상 페이지/레이아웃/기능에서 같은 책임으로 사용하게 되면** 해당 역할의 `common/`으로 이동하고 모든 Import를 갱신한다. 예상 재사용만으로 common에 넣지 않는다.
+- **[필수]** `common`은 전역 범위에서 사용할 수 있다는 뜻이지 모든 모듈을 하나의 평평한 폴더에 둔다는 뜻이 아니다. 필요하면 `_lib/common/seo/`, `_components/common/header/`처럼 **common 안에서 기능별 폴더**를 만든다.
+- **[필수]** 각 영역의 파일은 자신의 영역 또는 `common/`에 의존한다. `common/`의 모듈이 `home/`·`about/` 같은 페이지 전용 모듈에 의존하거나, 한 페이지 전용 코드가 다른 페이지 전용 내부 모듈에 직접 의존해서는 안 된다. 필요 시 의존 요소도 적정 공통 역할로 이동한다.
+- **[기본]** 다중 페이지에 걸친 상품·인증 같은 도메인 기능은 실제 사용 범위를 기준으로 `common/products/`, `common/auth/` 등에서 하위 그룹을 형성한다. **폴더명만 보고 무조건 여러 페이지에 공유되는 것으로 간주하지 않는다.**
+- **[필수]** `_ui`에는 페이지에서 직접 조립하는 최상위 독립 섹션을 남기고, 섹션 내부에만 쓰이는 하위 컴포넌트는 `_components/<페이지>/`에서 관리한다. 이는 기존 `_ui`와 `_components`를 없애지 않고 역할 경계를 명확히 하는 규칙이다.
+- **[예외]** Next.js 라우트 특수 파일, `_styles/globals.css`, 실제 폰트 리소스 `_fonts/`, shadcn CLI가 생성·관리하는 `_shadcn/` 등은 도구 요구사항에 맞는 기존 경로를 유지한다. 전역 CSS를 `_styles/common/globals.css`로 강제 이동하지 않는다.
+- **[참고]** 여러 **저장소/사이트**에서 재사용하려고 `common/`에 넣더라도 저장소 간 코드가 자동으로 공유되는 것은 아니다. 실제 공동 배포가 필요하면 별도 패키지·복사·동기화 정책을 선택한다. 이 문서는 별도 패키지 도입을 강제하지 않는다.
+
 ## 4. 페이지·UI·공통 컴포넌트
 
-### 4.1 페이지가 섹션을 직접 조립 — 필수
+### 4.1 페이지 직접 조립 — 유지
 
-```text
-app/(page)/page.tsx
-  ├─ app/_ui/home/first.tsx
-  └─ app/_ui/home/second.tsx
-```
-
-- **[필수]** `page.tsx`가 화면을 이루는 **섹션의 목록과 호출 순서**를 직접 관리한다. `overview.tsx`나 별도 페이지 조립 중간 컴포넌트를 기본 구조로 만들지 않는다.
-- **[필수]** `_ui/<페이지>/first.tsx`, `second.tsx`, `intro.tsx`처럼 **각 섹션 자체가 파일**이다. `section.tsx`라는 일반 이름을 강제하지 않는다. 실제 의미가 있다면 `hero.tsx`, `faq.tsx`처럼 역할명을 사용한다.
-- **[기본]** 섹션 내부의 카드·항목·필터 등 독립 하위 UI가 복잡해질 때만 하위 폴더·파일로 분리한다. 모든 섹션마다 폴더를 만들지 않는다.
-- **[기본]** `page.tsx`에서는 섹션 조립, 라우트 데이터 경계, 프레임워크가 요구하는 메타데이터 등을 처리한다. 상세한 UI 표현은 `_ui`가 맡는다.
-- **[필수]** 개발자 도구 탐색을 위한 DOM ID는 페이지 섹션·Header·Footer 등 **주요 부모 영역**의 최상위 DOM에 지정한다. 분리된 자식 컴포넌트마다 ID를 강제하지 않는다.
+- **[필수]** 라우트의 `page.tsx`가 `_ui/<페이지>/first.tsx`, `second.tsx`, `hero.tsx` 등 독립 섹션을 직접 Import해 호출 순서를 조립한다. `overview.tsx`나 고정 `section.tsx` 중간 파일은 만들지 않는다.
+- **[필수]** `_ui/<페이지>/`에는 페이지의 **최상위 독립 섹션**을 둔다. 해당 섹션의 카드, 메뉴 항목, 필터, 모달 같은 **하위 컴포넌트**는 `_components/<페이지>/`에 둔다.
+- **[기본]** 하위 UI가 많아지면 `_components/home/first/feature-card.tsx`처럼 소유 섹션 기준 하위 폴더를 두되, 한 파일이면 `_components/home/feature-card.tsx`로 충분하다.
+- **[필수]** 각 독립 섹션과 Header·Footer 같은 주요 부모 영역의 탐색용 DOM ID만 유지하며, 자식 컴포넌트 최상위 DOM ID는 강제하지 않는다.
 
 ```tsx
-// app/(page)/page.tsx — 첨부 파일의 구조를 절대 경로로 정리한 예시
+// app/(page)/page.tsx
 import First from '@/app/_ui/home/first';
 import Second from '@/app/_ui/home/second';
 
 export default function Home() {
-  return (
-    <>
-      <First />
-      <Second />
-    </>
-  );
+  return <><First /><Second /></>;
 }
 ```
 
 ```tsx
 // app/_ui/home/first.tsx
+import FeatureCard from '@/app/_components/home/feature-card';
+
 export default function First() {
-  return <section id="home-first">첫 번째 섹션</section>;
+  return <section id="home-first"><FeatureCard /></section>;
 }
 ```
 
-섹션 내용을 어떤 데이터로 채울지는 각 프로젝트의 실제 요구에 따른다. 위 코드의 텍스트는 구조 설명을 위한 예시다. 반환 타입 `ReactNode`를 명시하려면 `import type { ReactNode } from 'react'`를 사용하며, 모든 컴포넌트에 반환 타입 표기를 강제하지는 않는다.
+### 4.2 `_components/<페이지>`와 `_components/common` — 필수
 
-### 4.2 `_ui`와 `_components`의 경계
-
-| 역할 | 기본 위치 | 파일 예시 |
+| 사용 범위 | 위치 | 예시 |
 |---|---|---|
-| 해당 페이지에서만 쓰는 독립 섹션 | `_ui/<페이지>/` | `_ui/home/first.tsx`, `_ui/products/faq.tsx` |
-| 특정 섹션의 독립 하위 UI | `_ui/<페이지>/<섹션>/` (필요 시) | `_ui/products/faq/item.tsx` |
-| 여러 섹션에서 쓰는 페이지 내부 UI | `_ui/<페이지>/shared/` (필요 시) | 공통 페이지 배지 |
-| 여러 페이지·공통 레이아웃에서 쓰는 UI | `_components/` | `_components/header/index.tsx`, `_components/footer/index.tsx` |
-| shadcn 생성·유지 UI | `_shadcn/components/ui/` (선택) | `_shadcn/components/ui/button.tsx` |
+| Home 페이지 전용 하위 UI | `_components/home/` | `feature-card.tsx` |
+| About 페이지 전용 하위 UI | `_components/about/` | `member-card.tsx` |
+| 같은 페이지에서 여러 섹션이 재사용 | `_components/<페이지>/` | `home/shared-badge.tsx` |
+| 여러 페이지 또는 공통 레이아웃에서 재사용 | `_components/common/` | `header/index.tsx`, `footer/index.tsx` |
+| Header 내부에서만 사용하는 하위 UI | `_components/common/header/` | `nav-item.tsx` |
+| shadcn CLI 관리 UI | `_shadcn/components/ui/` | `button.tsx` (사용 시에만) |
 
-- **[필수]** `_ui`는 페이지 전용 섹션, `_components`는 실제 여러 페이지나 레이아웃에서 공통 사용하는 UI를 담당한다.
-- **[필수]** Header·Footer처럼 사이트 전반에 공통 적용되는 컴포넌트는 `app/_components/header/index.tsx`, `app/_components/footer/index.tsx`에 둔다. 실제 페이지·레이아웃에서는 `@/app/_components/header`, `@/app/_components/footer`로 가져온다.
-- **[필수]** 위의 `index.tsx`는 **구현 파일**이며 `index.ts` 배럴(재수출)과 구별한다. 공통 컴포넌트 디렉터리의 구현 파일로 `index.tsx`를 사용하는 것을 허용한다.
-- **[기본]** 재사용할 실제 책임이 같을 때만 `_components`로 공통화한다. 겉모양만 비슷한 컴포넌트는 무리하게 하나로 합치지 않는다.
-- **[필수]** 모든 컴포넌트마다 폴더를 만들거나 모든 섹션마다 `section.tsx`를 만들지는 않는다.
+- **[필수]** 공통 Header·Footer는 `app/_components/common/header/index.tsx`, `app/_components/common/footer/index.tsx`에 둔다. 이는 **컴포넌트 구현 파일**이지 `index.ts` 배럴이 아니다.
+- **[필수]** Header의 `nav-item.tsx`처럼 특정 공통 컴포넌트에서만 쓰는 하위 UI는 해당 공통 컴포넌트 폴더에 둔다. Header 메뉴의 정적 데이터·공유 타입이 분리되어 있다면 `_data/common/header/navs.ts`, `_types/common/header/nav-item.ts`처럼 **동일 소유 범위의 각 역할 폴더**로 배치한다. 자식까지 무조건 `_components/common` 루트로 끌어올리지 않는다.
+- **[필수]** 한 페이지에 종속된 하위 컴포넌트를 먼저 `common/`에 넣지 않는다. 여러 페이지·레이아웃에서 같은 책임으로 재사용될 때에만 `common/`으로 승격한다.
+- **[기본]** 파일이 작다고 하나로 합치거나, 독립 책임이 있다고 무조건 별도 폴더를 생성하지 않는다. 하나의 컴포넌트 폴더에 필요할 때만 자식 UI를 쌓는다.
+- **[기본]** 여러 **별도 사이트 저장소**의 Header 코드는 실제 요구가 같을 때만 공동 사용을 검토한다. `common` 명칭 자체가 별도 저장소 간 자동 공유를 의미하지 않는다.
 
 ## 5. DOM ID, HTML, 접근성
 
@@ -219,7 +223,7 @@ export default function First() {
 - **[필수]** **기존 ID를 삭제하거나 변경할 때**는 CSS ID 선택자·앵커 링크·ARIA 참조·스크립트·테스트 등 사용처를 확인한다. 기능상 실제 의존성이 있는 ID는 무조건 제거하지 않는다.
 
 ```tsx
-// app/_components/header/index.tsx — 부모 영역에만 탐색용 ID 지정
+// app/_components/common/header/index.tsx — 부모 영역에만 탐색용 ID 지정
 export default function Header() {
   return (
     <header id="header">
@@ -244,23 +248,26 @@ export default function Header() {
 
 ## 6. 데이터·타입·로직 계층
 
-| 폴더 | 책임 | 기본 예시 |
-|---|---|---|
-| `_data` | 정적 카드·FAQ·목록·페이지 콘텐츠 데이터 | `_data/products/list/cards.ts` |
-| `_types` | 여러 파일에서 공유하는 타입·인터페이스 | `_types/products/product.ts` |
-| `_utils` | React·DB·네트워크와 무관한 순수 계산·변환 | `_utils/format-currency.ts` |
-| `_lib` | 외부 SDK, HTTP·DB 클라이언트, 인증 설정, SEO 생성·환경변수·기술 인프라 | `_lib/http/client.ts`, `_lib/seo/metadata.ts` |
-| `_hooks` | React 상태·이펙트·브라우저 동작을 재사용하는 Hook | `_hooks/use-scroll-position.ts` |
-| `_services` | 상품 조회·주문 생성·권한 검사 등 비즈니스 흐름 | `_services/products/get-products.ts` |
-| `_schemas` [선택] | 복잡하거나 재사용하는 입력 검증 | `_schemas/auth/signup.ts` |
-| `_styles` [선택] | 전역 스타일·토큰이 복잡해진 후의 역할별 분리 | `_styles/colors.css` |
+각 역할의 의미는 유지하고, 그 **안에서 페이지별 / common 범위**를 관리한다.
 
-- **[필수]** UI 파일에 대량의 정적 반복 콘텐츠를 하드코딩하지 않고 `_data`로 분리한다. 한 번만 사용하는 짧은 제목 등까지 무조건 데이터로 옮기라는 뜻은 아니다.
-- **[필수]** 여러 파일에서 사용되는 타입은 `_types`로 이동한다. **한 컴포넌트 전용 Props 타입**은 해당 파일에 둔다.
-- **[필수]** `_data`가 `_ui`의 내부 타입에 의존하지 않도록 한다.
-- **[기본]** 작은 순수 함수는 `_utils`에 직접 배치하고, 관련 파일이 늘어나면 `_utils/validation/...`처럼 묶는다. 다른 역할 폴더도 같은 원칙을 사용한다.
-- **[필수]** `_services`는 비즈니스 작업과 권한을 담당하고, `_lib`는 기술적 연결을 담당한다. API 라우트에서 모든 비즈니스 로직을 직접 구현하지 않는다.
-- **[선택]** 복잡성·실제 재사용이 생기기 전에는 `_schemas`, `_styles` 등 새 폴더를 미리 만들지 않는다.
+| 폴더 | 책임 | 페이지 전용 예 | 여러 페이지 공용 예 |
+|---|---|---|---|
+| `_data` | 정적 데이터 | `_data/home/features.ts` | `_data/common/navigation.ts` |
+| `_types` | 여러 파일에서 쓰는 타입 | `_types/about/member.ts` | `_types/common/product.ts` |
+| `_utils` | 순수 계산·변환 | `_utils/home/format-score.ts` | `_utils/common/format-currency.ts` |
+| `_lib` | 기술·SDK·SEO·인증·환경변수 | `_lib/home/client.ts` | `_lib/common/seo/metadata.ts`, `_lib/common/fonts/paperlogy.ts` |
+| `_hooks` | React 재사용 Hook | `_hooks/home/use-home-filter.ts` | `_hooks/common/use-scroll-position.ts` |
+| `_services` | 비즈니스 작업·권한 | `_services/about/get-members.ts` | `_services/common/products/get-products.ts` |
+| `_schemas` [선택] | 복잡·재사용 검증 | `_schemas/about/contact.ts` | `_schemas/common/auth/signup.ts` |
+| `_styles` | Tailwind 진입점·디자인 토큰 | 도구·CSS 목적에 따른 선택 분리 | `_styles/globals.css` (범위 규칙 예외) |
+
+- **[필수]** 새 역할별 코드가 한 페이지에서만 쓰이면 `<역할>/<페이지>/`에 생성한다. 실제 재사용이 발생하면 `<역할>/common/`으로 옮기며 사용처를 함께 수정한다. 단순히 파일이 여러 줄이거나 여러 함수에서 쓰인다는 이유만으로 공통 승격하지 않는다.
+- **[필수]** UI 파일에 대량의 정적 반복 콘텐츠를 하드코딩하지 않고 `_data/<페이지>/` 등에 분리한다. 짧은 제목까지 데이터 파일로 옮기지는 않는다.
+- **[필수]** 여러 파일에 공유되는 타입은 `_types/<페이지>/` 또는 `_types/common/`에 둔다. 한 컴포넌트 전용 Props는 해당 컴포넌트 파일에 둔다.
+- **[필수]** `_data`와 `_types`는 `_ui` 또는 `_components`의 구현에 역으로 의존하지 않는다. 순환 참조를 만들지 않는다.
+- **[필수]** `_services`는 비즈니스 흐름·권한을, `_lib`는 기술 연결을 담당한다. 서버 인증·인가와 비밀 정보 보호는 기존 정책대로 유지한다.
+- **[기본]** `common/` 안에서 여러 책임이 섞이지 않도록 `seo/`, `auth/`, `products/`처럼 필요할 때 하위 폴더를 둔다.
+- **[선택]** `_schemas` 등 아직 필요 없는 폴더는 미리 생성하지 않는다. `_shadcn`, `_styles`, `_fonts`는 각 도구·파일 형식 전용 경로를 유지한다.
 
 ## 7. 의존성 및 Import·Export
 
@@ -270,7 +277,7 @@ export default function Header() {
 |---|---|---|
 | `page.tsx` | 해당 `_ui`, 메타데이터·서비스 등 필요한 하위 역할 | 업무 전체를 진입 파일에 집중 |
 | `_ui` | `_components`, `_data`, `_hooks`, `_services`, `_lib`, `_utils`, `_types` | 무관한 다른 페이지 내부 구현 직접 의존 |
-| `_components` | `_hooks`, `_utils`, `_types`, 기타 적절한 공통 컴포넌트 | 특정 페이지 `_ui` 및 페이지 전용 데이터 의존 |
+| `_components` | 동일 페이지 또는 `common`의 `_data`, `_hooks`, `_utils`, `_types`, 다른 적절한 컴포넌트 | 다른 페이지 전용 내부 구현·`_ui`에 역방향 의존 |
 | `_data` | `_types` | `_ui`, `_components`, Hook 참조 |
 | `_types` | 다른 공유 타입 | UI·서비스 런타임 로직 참조 |
 | `_utils` | 다른 순수 함수, 공유 타입 | React UI·서비스·인프라 직접 참조 |
@@ -280,7 +287,7 @@ export default function Header() {
 
 이 표는 **역할과 관계를 판단하기 위한 기준**이다. 서버 전용 모듈의 클라이언트 import처럼 프레임워크 상 안전하지 않은 참조는 위 표에서 가능해 보이더라도 금지한다. 스키마의 공유/순수 검증 의존성도 같은 원칙을 따른다.
 
-- **[필수]** 순환 참조 금지. 의존성 위반 시 적절한 공통 타입·함수·컴포넌트로 분리한다.
+- **[필수]** 순환 참조 금지. 역할 간 의존 방향 외에도 `common`에서 특정 페이지 내부 모듈을 참조하거나 `home`에서 `about`의 전용 모듈을 직접 참조하지 않는다. 공통 책임으로 확인되면 적절한 `<역할>/common/`으로 승격하고 Import를 갱신한다.
 - **[필수]** 공유 UI는 가능하면 Props로 필요한 데이터를 전달받고 특정 서비스에 강결합되지 않도록 한다.
 
 ### 7.2 Import 경로 — TypeScript/TSX 절대 별칭 통일
@@ -300,9 +307,9 @@ export default function Header() {
 
 ```tsx
 import First from '@/app/_ui/home/first';
-import Header from '@/app/_components/header';
+import Header from '@/app/_components/common/header';
 import { Button } from '@/app/_shadcn/components/ui/button';
-import type { Product } from '@/app/_types/products/product';
+import type { Product } from '@/app/_types/common/product';
 ```
 
 - **[예외]** `next/font/local`의 `src.path`는 폰트 설정 파일 기준 상대 **파일 경로**를 사용한다(일반 TypeScript Import 구문이 아님). CSS 내부 `@import`와 외부 패키지 Import 역시 각 도구의 경로 해석 규칙을 따른다.
@@ -319,7 +326,7 @@ import type { Product } from '@/app/_types/products/product';
 
 - **[기본]** 개별 파일 직접 import가 원칙이다.
 - **[선택]** 여러 모듈의 명확한 **공개 인터페이스**가 필요할 때만 배럴을 만든다.
-- **[필수]** `_ui`의 독립 섹션(`first.tsx`, `faq.tsx` 등)은 `page.tsx`에서 직접 가져오며, 조립용 배럴은 만들지 않는다. `_components/header/index.tsx`처럼 구현 파일로 쓰는 `index.tsx`는 배럴 정책의 대상이 아니다.
+- **[필수]** `_ui`의 독립 섹션(`first.tsx`, `faq.tsx` 등)은 `page.tsx`에서 직접 가져오며, 조립용 배럴은 만들지 않는다. `_components/common/header/index.tsx`처럼 구현 파일로 쓰는 `index.tsx`는 배럴 정책의 대상이 아니다.
 - **[기본]** `export *`보다 명시적 `export { name } from './file'`을 우선한다.
 - **[필수]** 배럴이 순환 참조 또는 서버/클라이언트 경계 혼합을 만들지 않도록 한다.
 
@@ -395,18 +402,19 @@ import type { Product } from '@/app/_types/products/product';
 ├── error.tsx             # 필요할 때: 라우트 Error Boundary (Client)
 └── not-found.tsx         # 필요할 때: 404 UI
 
-_ui/products/list/
-├── index.tsx           # 필요해서 하위 폴더로 분리한 목록 섹션 구현 파일
+_ui/products/list.tsx       # 페이지 조립 대상인 최상위 섹션
+
+_components/products/list/
 ├── loading.tsx           # 필요할 때: 섹션 전용 표시 UI
 ├── error.tsx             # 필요할 때: 섹션 오류 메시지 UI
 └── empty.tsx             # 필요할 때: 결과가 0개인 상태
 ```
 
 - **[필수]** 라우트 범위의 오류·로딩은 프레임워크의 특수 파일을 적절히 사용한다.
-- **[기본]** 특정 섹션에 독립적인 상태가 필요한 경우에만 `_ui` 내부에 별도 UI 파일을 만든다.
-- **[필수]** `_ui/.../error.tsx`는 **파일명만으로 자동 Error Boundary가 되지 않는다.** 필요하면 실제 경계를 별도로 구성한다.
+- **[기본]** 특정 섹션에 독립적인 상태 UI가 필요하면 `_components/<페이지>/<섹션>/`에 두고 최상위 `_ui/<페이지>/<섹션명>.tsx`에서 사용한다.
+- **[필수]** `_components/.../error.tsx`는 **파일명만으로 자동 Error Boundary가 되지 않는다.** 필요하면 실제 경계를 별도로 구성한다.
 - **[필수]** 정상 조회 결과 0건인 `Empty`와 없는 리소스의 `404`를 구별한다.
-- **[기본]** 여러 페이지에서 재사용하는 Spinner·ErrorMessage 등은 `_components`로 승격한다.
+- **[기본]** 한 페이지의 Spinner·ErrorMessage는 `_components/<페이지>/`, 여러 페이지에 공유되면 `_components/common/`으로 승격한다.
 
 ## 11. Tailwind 및 CSS 작성 규칙
 
@@ -488,8 +496,8 @@ _ui/products/list/
 // app/(page)/layout.tsx — Route Group이 Root Layout인 프로젝트의 예
 import type { ReactNode } from 'react';
 import '@/app/_styles/globals.css';
-import Header from '@/app/_components/header';
-import Footer from '@/app/_components/footer';
+import Header from '@/app/_components/common/header';
+import Footer from '@/app/_components/common/footer';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -504,9 +512,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 - **[기본]** Tailwind 기본값을 우선 활용하고 디자인 시스템의 기본 토큰은 `_styles/globals.css`에 모은다. 실제로 복잡해지면 `_styles/colors.css`, `_styles/typography.css` 등으로 선택 분리한다.
 - **[선택]** 반복되는 프로젝트 특수값은 커스텀 토큰으로 확장하고, 일회성 값은 적절한 Tailwind 임의값을 활용할 수 있다.
 - **[필수]** 기존 프로젝트에 확립된 디자인 토큰·색상·다크 모드가 있다면 파일 이동 중에도 그대로 보존한다. CSS 파일 경로만 바꾸기 위해 스타일을 재설계하지 않는다.
-- **[선택]** 로컬 폰트를 사용하는 프로젝트에서만 실제 폰트 리소스(`.woff`, `.woff2` 등)를 `app/_fonts/<font-name>/`에, 폰트 설정 파일을 `app/_lib/fonts/<font-name>.ts`에 분리한다. 사용하지 않으면 폰트 관련 폴더·설정을 생성하지 않는다.
-- **[필수 — 로컬 폰트 사용 시]** 폰트 설정은 `next/font/local` 등으로 정의하고 Named Export를 사용한다. TypeScript/TSX 파일은 `@/app/_lib/fonts/<font-name>`처럼 절대 별칭으로 Import하며, `index.ts` 배럴 파일은 실제 필요할 때만 추가한다.
-- **[예외]** `next/font/local`의 `src.path`는 폰트를 정의한 `.ts` 파일의 위치에 상대적인 파일 경로다. 예를 들어 `app/_lib/fonts/paperlogy.ts`에서 `app/_fonts/paperlogy/400.woff2`를 가리킬 때는 `../../_fonts/paperlogy/400.woff2`를 사용한다. 변경 시 모든 굵기, `variable`, `display`, `preload` 등의 기존 설정을 유지하고 Layout의 Import 및 CSS 변수 참조를 확인한다.
+- **[선택]** 로컬 폰트를 사용하는 프로젝트에서만 실제 폰트 리소스(`.woff`, `.woff2` 등)를 `app/_fonts/<font-name>/`에, 폰트 설정 파일을 `app/_lib/common/fonts/<font-name>.ts`에 분리한다. 사용하지 않으면 폰트 관련 폴더·설정을 생성하지 않는다.
+- **[필수 — 로컬 폰트 사용 시]** 폰트 설정은 `next/font/local` 등으로 정의하고 Named Export를 사용한다. TypeScript/TSX 파일은 `@/app/_lib/common/fonts/<font-name>`처럼 절대 별칭으로 Import하며, `index.ts` 배럴 파일은 실제 필요할 때만 추가한다.
+- **[예외]** `next/font/local`의 `src.path`는 폰트를 정의한 `.ts` 파일의 위치에 상대적인 파일 경로다. 예를 들어 `app/_lib/common/fonts/paperlogy.ts`에서 `app/_fonts/paperlogy/400.woff2`를 가리킬 때는 `../../../_fonts/paperlogy/400.woff2`를 사용한다. 변경 시 모든 굵기, `variable`, `display`, `preload` 등의 기존 설정을 유지하고 Layout의 Import 및 CSS 변수 참조를 확인한다.
 
 ### 12.2 색상 3계층 병행
 
@@ -543,10 +551,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 - **[필수]** 비공개·관리자·인증 전용 페이지의 색인 여부는 공개 페이지와 별도 정책으로 관리한다.
 - **[선택]** 적절한 Canonical, Open Graph, Sitemap, Robots, 구조화 데이터는 실제 페이지 특성에 맞춰 사용한다.
 
-### 13.2 SEO는 `_lib/seo`에서 중앙 관리, 페이지는 적용 책임
+### 13.2 SEO는 `_lib/common/seo`에서 중앙 관리, 페이지는 적용 책임
 
 ```text
-_lib/seo/
+_lib/common/seo/
 ├── config.ts                  # 사이트 URL, 이름, 대표 이미지 등
 ├── metadata.ts                # 공통 Metadata 생성 함수
 ├── pages.ts                   # 정적 페이지별 SEO 설정
@@ -560,19 +568,19 @@ app/sitemap.ts               # 프레임워크 진입점 (필요 시)
 app/robots.ts                # 프레임워크 진입점 (필요 시)
 ```
 
-- **[필수]** 공통 메타데이터 설정·생성 로직은 `_lib/seo`에 중앙 관리한다.
+- **[필수]** 공통 메타데이터 설정·생성 로직은 `_lib/common/seo`에 중앙 관리한다.
 - **[필수]** 각 페이지에서 해당 SEO 설정을 **import·적용**한다. Next.js의 `metadata` 또는 `generateMetadata`를 내보내는 진입점은 프레임워크가 요구하는 위치에 유지한다.
 - **[기본]** 동적 상품·게시글 등은 실제 콘텐츠를 바탕으로 메타데이터를 생성한다. 모든 동적 항목을 `pages.ts`에 미리 등록하지 않는다.
-- **[필수]** JSON-LD 구조화 데이터의 **생성 함수는 `_lib/seo`에 공통 관리**, 필요한 페이지에만 적용한다. 표시된 실제 내용과 일치하는 데이터만 넣는다.
+- **[필수]** JSON-LD 구조화 데이터의 **생성 함수는 `_lib/common/seo`에 공통 관리**, 필요한 페이지에만 적용한다. 표시된 실제 내용과 일치하는 데이터만 넣는다.
 - **[필수]** JSON-LD 출력은 안전하게 직렬화하고 사용자 입력을 스크립트에 무검증으로 삽입하지 않는다.
-- **[필수]** 본문용 정적 데이터는 `_data`, 화면은 `_ui`에 유지한다. `_lib/seo`는 **SEO 설정 및 기술적 생성 로직**을 담당하는 예외가 아닌 정식 책임 영역이다.
+- **[필수]** 본문용 정적 데이터는 `_data/<페이지>/`에, 섹션은 `_ui/<페이지>/`에, 하위 UI는 `_components/<페이지>/`에 유지한다. 여러 페이지 공통 SEO 설정·생성 로직은 `_lib/common/seo`에 둔다.
 
 ```tsx
 // app/(page)/products/page.tsx — 페이지가 섹션을 직접 조립
 import ProductsHero from '@/app/_ui/products/hero';
 import ProductsList from '@/app/_ui/products/list';
-import { createMetadata } from '@/app/_lib/seo/metadata';
-import { SEO_PAGES } from '@/app/_lib/seo/pages';
+import { createMetadata } from '@/app/_lib/common/seo/metadata';
+import { SEO_PAGES } from '@/app/_lib/common/seo/pages';
 
 export const metadata = createMetadata(SEO_PAGES.products);
 
@@ -628,7 +636,7 @@ export default function ProductsPage() {
 
 ### 14.3 인증·인가 및 서버 경계
 
-- **[필수]** 로그인·세션·인증 SDK 연동은 `_lib/auth` 등 공통 기술 계층에서 관리한다.
+- **[필수]** 로그인·세션·인증 SDK 연동은 `_lib/common/auth` 등 공통 기술 계층에서 관리한다.
 - **[필수]** 기능·리소스별 **실제 권한 검사**는 해당 `_services`에서 수행한다. 공통 권한 함수가 실제로 필요해지면 공통화한다.
 - **[필수]** UI에서 버튼을 숨겼다는 이유로 서버 인증·인가를 생략하지 않는다. API, Server Action 등 외부 호출 경계를 독립적으로 보호한다.
 - **[선택]** 역할 정책이 복잡해질 때 중앙 권한 정책 모듈로 확장할 수 있으나 처음부터 강제하지 않는다.
@@ -638,14 +646,14 @@ export default function ProductsPage() {
 ```text
 .env.example               # 키 이름과 안전한 예시; 저장소 포함 가능
 .env.local                 # 실제 로컬 비밀값; 저장소 제외
-_lib/env/
+_lib/common/env/
 ├── server.ts              # 서버 전용 환경변수 접근
 └── public.ts              # 공개 가능한 설정 (필요 시 분리)
 ```
 
 - **[필수]** 비밀키·DB 접속정보는 서버 전용으로 보관하고 클라이언트·로그·Git에 노출하지 않는다.
 - **[필수]** `NEXT_PUBLIC_`는 공개 가능한 값에만 사용한다. 클라이언트 번들에 포함될 수 있음을 고려한다.
-- **[기본]** 환경변수 접근을 `_lib/env`에서 중앙 관리하며 필수값 누락 등을 검증한다. 프로젝트가 아주 단순할 때 불필요한 다중 파일을 강제하지 않는다.
+- **[기본]** 환경변수 접근을 `_lib/common/env`에서 중앙 관리하며 필수값 누락 등을 검증한다. 프로젝트가 아주 단순할 때 불필요한 다중 파일을 강제하지 않는다.
 - **[선택]** 검증할 설정이 복잡해지면 Zod 등 스키마를 도입한다. `server-only` 등 서버 전용 경계 표시를 사용해 잘못된 클라이언트 import를 예방한다.
 
 ## 15. ChatGPT 코드 변경 계약
@@ -668,9 +676,9 @@ _lib/env/
 
 1. 기존 폴더 구조·재사용 컴포넌트를 먼저 확인한다.
 2. 각 `page.tsx`에서 `_ui/<페이지>/<섹션명>.tsx`를 직접 Import하여 조립한다. `overview.tsx`와 `section.tsx`를 자동 생성하지 않는다.
-3. 하위 UI는 실제로 독립 책임이 있을 때만 `_ui/<페이지>/<섹션명>/...`로 나누며, 단순한 요소마다 폴더를 만들지 않는다.
-4. 정적 데이터는 `_data`, 공유 타입은 `_types`, 비즈니스 동작은 `_services`, 순수 함수는 `_utils` 등 기존 책임 폴더로 배치한다.
-5. 여러 페이지에서 동일 책임이 실제 재사용되면 `_components` 승격을 검토한다.
+3. 페이지 또는 섹션 전용 하위 UI는 `_components/<페이지>/`에 두고, 실제 하위 UI가 많아질 때만 `<섹션>/` 폴더로 분리한다.
+4. 정적 데이터·공유 타입·서비스·순수 함수 등도 역할에 맞게 `_data/<페이지>`, `_types/<페이지>`, `_services/<페이지>`, `_utils/<페이지>` 등에 배치한다.
+5. 여러 페이지 또는 공통 레이아웃에서 실제로 재사용되면 해당 역할 폴더의 `common/`으로 승격하고 모든 호출부·Import를 수정한다.
 6. 공통 계층이 페이지 내부 구현에 의존하거나 순환 참조하지 않도록 한다.
 
 ### 15.4 검증 및 결과 보고 — 마무리 인터뷰 3/3 **B안 확정**
@@ -712,18 +720,19 @@ _lib/env/
 
 ## 16. 기능 추가 표준 예시
 
-**요구:** 상품 페이지에 FAQ 섹션 추가. 실제 FAQ 데이터는 아직 제공되지 않았다고 가정한다.
+**요구:** 상품 페이지에 FAQ 섹션과 FAQ 항목 컴포넌트 추가. 실제 FAQ 데이터는 아직 주어지지 않았다고 가정한다.
 
 ```text
 app/
-├── (page)/products/page.tsx   # FAQ 섹션을 직접 Import하여 조립
+├── (page)/products/page.tsx       # 섹션 직접 Import·조립
 ├── _ui/products/
-│   ├── hero.tsx                # 기존 섹션
-│   ├── list.tsx                # 기존 섹션
-│   ├── faq.tsx                 # 새 섹션 (고정 section.tsx 불필요)
-│   └── faq/item.tsx            # 독립된 하위 UI가 필요할 때만
-├── _data/products/faq.ts       # 콘텐츠가 실제 준비된 경우만
-└── _components/               # 여러 페이지에서 실제로 공유할 때만
+│   ├── hero.tsx                    # 최상위 페이지 섹션
+│   ├── list.tsx
+│   └── faq.tsx                     # 신규 최상위 페이지 섹션
+├── _components/products/
+│   └── faq/item.tsx                # FAQ 전용 하위 UI (필요 시)
+├── _data/products/faq.ts           # 데이터 제공 시에만
+└── _components/common/            # 다른 페이지에서 실제 공유되는 UI만
 ```
 
 ```tsx
@@ -733,21 +742,15 @@ import ProductsList from '@/app/_ui/products/list';
 import ProductsFaq from '@/app/_ui/products/faq';
 
 export default function ProductsPage() {
-  return (
-    <>
-      <ProductsHero />
-      <ProductsList />
-      <ProductsFaq />
-    </>
-  );
+  return <><ProductsHero /><ProductsList /><ProductsFaq /></>;
 }
 ```
 
-- FAQ가 새로 추가되면 `page.tsx`의 직접 조립 목록을 수정한다. 중간 `overview.tsx`를 만들지 않는다.
-- 새 섹션은 `<section id="products-faq">` 같은 고유 ID를 갖는다.
-- 실제 FAQ 내용이 없다면 데이터를 임의로 만들지 않는다.
-- Import는 `@/` 절대 별칭이며, shadcn UI를 쓸 경우에만 `_shadcn` 경로를 참조한다.
-- SEO·접근성·기존 디자인에 미치는 영향을 확인하고, 테스트·빌드 결과는 실제 수행한 범위만 보고한다.
+- FAQ 섹션을 추가할 때 `page.tsx`에서 직접 호출한다. 불필요한 `overview.tsx`·`section.tsx`는 생성하지 않는다.
+- 부모 섹션은 `<section id="products-faq">`처럼 검색하기 쉬운 탐색용 ID를 갖는다. 하위 `item.tsx`에는 ID를 강제하지 않는다.
+- 한 페이지에서만 쓰는 항목은 `_components/products/faq/item.tsx`에 둔다. 다른 페이지에서도 실제 재사용하면 `_components/common/`의 적절한 기능 경로로 승격한다.
+- `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`의 파일도 동일한 페이지별 / common 기준으로 배치한다.
+- Import는 `@/` 절대 별칭을 사용한다. 콘텐츠가 주어지지 않은 경우 임의로 만들지 않고, 검증·SEO·보안 기존 규칙을 준수한다.
 
 ## 17. 완료 체크리스트
 
@@ -755,10 +758,10 @@ export default function ProductsPage() {
 
 - [ ] `(page)` 등을 `_ui`, `_data`에 불필요하게 반복하지 않았는가?
 - [ ] `page.tsx`가 `_ui/<페이지>/<섹션명>.tsx`를 직접 조립하며, 불필요한 `overview.tsx`·`section.tsx`를 만들지 않았는가?
-- [ ] 페이지 전용 `_ui`와 재사용 `_components`의 역할이 구분되는가?
-- [ ] `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`의 책임이 섞이지 않는가?
+- [ ] `_ui`에는 페이지 최상위 섹션만 두고 하위 UI는 `_components/<페이지>/`, 공유 UI는 `_components/common/`에 분리했는가?
+- [ ] `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`의 책임을 유지하며 각 역할 내부에서 페이지별 / common 범위를 구분했는가?
 - [ ] 불필요한 파일·폴더·배럴·라이브러리를 만들지 않았는가?
-- [ ] 순환 참조와 반대 방향 의존성이 없는가?
+- [ ] `common/`이 페이지 전용 모듈을 역참조하거나 서로 다른 페이지 전용 영역을 직접 참조하지 않고, 순환 참조도 없는가?
 - [ ] TS/TSX 내부 Import에 `@/` 절대 별칭을 사용하고 `import type` 및 Default/Named Export 규칙을 지켰는가?
 - [ ] 파일명, 타입명, 핸들러 등 네이밍이 일관적인가?
 
@@ -799,6 +802,16 @@ export default function ProductsPage() {
 
 ---
 
+## v1.2 변경 기록 — 2026-11-30
+
+- **확정:** 역할별 폴더에서 페이지/기능 소유 범위(`<역할>/home/`, `<역할>/about/` 등)와 실제 공유 범위(`<역할>/common/`)를 구분한다.
+- **확정:** Header·Footer는 `_components/common/header/index.tsx`, `_components/common/footer/index.tsx`. Header 내부 `nav-item.tsx`는 `common/header/`에 유지한다.
+- **확정:** `_ui`는 `page.tsx`가 직접 조립하는 최상위 섹션 전용으로 유지하고, 그 하위 컴포넌트는 `_components/<페이지>/`에 둔다.
+- **확정:** `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`에도 페이지별 / common 승격 규칙을 동일하게 적용한다. 공용 SEO·Fonts·Auth·Env는 `_lib/common/seo`, `_lib/common/fonts`, `_lib/common/auth`, `_lib/common/env` 등의 하위 기능 폴더로 관리한다.
+- **유지:** `_shadcn` CLI 경로, `_styles/globals.css`, `_fonts` 바이너리 파일 위치와 Next.js 특수 라우트 파일 경로는 예외로 유지한다. `next/font/local` 상대 파일 경로는 설정 파일 이동 깊이에 따라 변경한다.
+- **유지:** 페이지 직접 조립, 주요 부모 DOM ID, Tailwind 12단계, SEO·접근성·인증 규칙 및 TS/TSX 절대 Import 정책.
+- **제약:** 기존 애플리케이션 코드를 자동 변경하지 않는다. 각 실제 프로젝트에서 대상 파일과 Import·CSS·SEO·폰트·관련 설정을 확인한 후 안전하게 마이그레이션한다.
+
 ## v1.1 변경 기록 — 2026-11-27
 
 - **정정:** 페이지 Route Group은 `(page)`를 기본으로 하며, `page.tsx`에서 섹션을 직접 조립. `overview.tsx`·`section.tsx`는 더 이상 기본 생성 파일이 아니다.
@@ -828,4 +841,4 @@ export default function ProductsPage() {
 | 마무리 3/3 | 단계별 검증 + 구조화된 변경 결과 보고(B) |
 | 인터뷰 32 | 로깅·모니터링 **미확정**, v1.0 이후로 보류 |
 
-**문서 종료 — v1.1**
+**문서 종료 — v1.2**

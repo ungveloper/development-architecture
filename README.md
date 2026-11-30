@@ -8,9 +8,10 @@
 
 | 파일 | 설명 | 활용 방법 |
 | --- | --- | --- |
-| [MY_DEVELOPMENT_ARCHITECTURE.md](./MY_DEVELOPMENT_ARCHITECTURE.md) | 최신 정식 아키텍처 표준(현재 v1.1). 폴더·컴포넌트·상태·Tailwind·SEO·API·AI 수정 규칙을 포함 | 개발 설계와 코드 수정의 최우선 기준 |
+| [MY_DEVELOPMENT_ARCHITECTURE.md](./MY_DEVELOPMENT_ARCHITECTURE.md) | 최신 정식 아키텍처 표준(현재 v1.2). 폴더·컴포넌트·상태·Tailwind·SEO·API·AI 수정 규칙을 포함 | 개발 설계와 코드 수정의 최우선 기준 |
 | [AI_DEVELOPMENT_INSTRUCTIONS.md](./AI_DEVELOPMENT_INSTRUCTIONS.md) | ChatGPT에 전달할 간결한 실행 지침 | ChatGPT 프로젝트 지침에 넣어 활용 |
 | [FUTURE_UPDATE_BACKLOG.md](./FUTURE_UPDATE_BACKLOG.md) | 후속 버전에서 논의할 테스트·로깅·배포·보안 심화·성능 항목 | 규칙 업데이트 시 참조 |
+| [versions/v1.1.md](./versions/v1.1.md) | v1.2 개정 이전의 정식 v1.1 전문 보존 | 이전 규칙 비교·보존 |
 | [versions/v1.0.md](./versions/v1.0.md) | v1.0 확정 시점의 변경 전 원본 보관본 | 과거 버전 비교·보존 |
 
 ## 다른 프로젝트에서 사용하기
@@ -50,17 +51,20 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 > **참고:** GitHub 링크를 제공하는 것만으로 모든 AI 환경에서 파일을 자동으로 읽을 수 있는 것은 아닙니다. 문서에 접근할 수 없다면 Markdown 파일을 직접 첨부하세요. AI 개발 지침은 요약본이며 정식 아키텍처 문서를 우선합니다.
 
-## v1.1 구조 정정 사항
+## v1.2 적용 구조 (v1.1 정정 포함)
 
 - 일반 화면은 `app/(page)/` Route Group을 사용하고, 페이지 조립은 각 라우트의 `page.tsx`가 직접 수행합니다. `_ui/home/first.tsx`, `_ui/home/second.tsx`처럼 섹션 파일을 사용하며 `overview.tsx`·`section.tsx`는 기본적으로 만들지 않습니다.
-- Header·Footer는 `app/_components/header/index.tsx`, `app/_components/footer/index.tsx`를 사용합니다.
+- Header·Footer는 `app/_components/common/header/index.tsx`, `app/_components/common/footer/index.tsx`를 사용합니다. 페이지 전용 하위 UI는 `_components/home/`, `_components/about/` 등에 둡니다.
 - shadcn은 사용하는 프로젝트에서만 `app/_shadcn/`에 별도 관리합니다.
 - TS/TSX 내부 Import는 `@/` 절대 경로를 사용합니다. `tsconfig.json`의 `@/*`는 실제 `app` 또는 `src/app` 기준으로 매핑합니다.
 - `globals.css`의 기본 경로는 `app/_styles/globals.css`이며, shadcn을 사용하는 경우 `components.json`의 CSS 경로도 함께 갱신합니다.
 - DOM ID는 개발자 도구에서 찾기 쉬운 주요 부모 섹션·Header·Footer의 최상위 영역에만 기본 부여합니다. 분리된 Header 자식 `nav`·`li` 등에는 강제하지 않으며, 접근성·앵커에 필요한 ID는 예외로 둡니다.
-- 로컬 폰트를 사용하는 경우에만 실제 리소스는 `app/_fonts/<font-name>/`, 설정은 `app/_lib/fonts/<font-name>.ts`에 분리합니다.
+- 로컬 폰트를 사용하는 경우에만 실제 리소스는 `app/_fonts/<font-name>/`, 공용 폰트 설정은 `app/_lib/common/fonts/<font-name>.ts`에 분리합니다.
 
-자세한 변경 이유와 예외는 [정식 아키텍처 문서](./MY_DEVELOPMENT_ARCHITECTURE.md)의 v1.1 변경 기록을 참고하세요.
+- `_data`, `_types`, `_utils`, `_lib`, `_hooks`, `_services`, `_schemas`도 페이지별 폴더를 기본으로 사용하고, 실제 여러 페이지가 공유하면 각 역할의 `common/`으로 승격합니다. 공통 SEO·인증·환경변수 설정도 `_lib/common/` 아래에서 역할을 나눕니다.
+- `_ui`의 최상위 섹션 직접 조립 방식과 shadcn·전역 CSS 등 도구 관리 경로는 유지합니다.
+
+자세한 변경 이유와 예외는 [정식 아키텍처 문서](./MY_DEVELOPMENT_ARCHITECTURE.md)의 v1.2 변경 기록을 참고하세요.
 
 ## 적용 범위
 
@@ -70,7 +74,7 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 ## 버전 관리
 
-- 현재 정식 버전: **v1.1**
+- 현재 정식 버전: **v1.2**
 - 최신 규칙의 **고정 경로**는 `MY_DEVELOPMENT_ARCHITECTURE.md`, 최신 AI 지침의 고정 경로는 `AI_DEVELOPMENT_INSTRUCTIONS.md`입니다. 버전이 올라가도 파일명을 바꾸지 않습니다.
 - 이전 정식 버전은 `versions/vX.Y.md`에 원본으로 보존합니다. 또한 릴리스별 Git Tag(예: `v1.0`, `v1.1`)를 사용하면 당시 저장소 전체 상태를 다시 볼 수 있습니다.
 - 차기 버전 개정 시: 현재 문서 보관 → 최신 정식 문서 수정 → AI 지침과 README 동기화 → 보류 목록 갱신 → 커밋 및 태그 추가 순으로 진행합니다.
