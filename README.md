@@ -8,9 +8,10 @@
 
 | 파일 | 설명 | 활용 방법 |
 | --- | --- | --- |
-| [MY_DEVELOPMENT_ARCHITECTURE.md](./MY_DEVELOPMENT_ARCHITECTURE.md) | 최신 정식 아키텍처 표준(현재 v1.2). 폴더·컴포넌트·상태·Tailwind·SEO·API·AI 수정 규칙을 포함 | 개발 설계와 코드 수정의 최우선 기준 |
+| [MY_DEVELOPMENT_ARCHITECTURE.md](./MY_DEVELOPMENT_ARCHITECTURE.md) | 최신 정식 아키텍처 표준(현재 v1.3). 폴더·컴포넌트·상태·Tailwind·SEO·API·AI 수정 규칙을 포함 | 개발 설계와 코드 수정의 최우선 기준 |
 | [AI_DEVELOPMENT_INSTRUCTIONS.md](./AI_DEVELOPMENT_INSTRUCTIONS.md) | ChatGPT에 전달할 간결한 실행 지침 | ChatGPT 프로젝트 지침에 넣어 활용 |
 | [FUTURE_UPDATE_BACKLOG.md](./FUTURE_UPDATE_BACKLOG.md) | 후속 버전에서 논의할 테스트·로깅·배포·보안 심화·성능 항목 | 규칙 업데이트 시 참조 |
+| [versions/v1.2.md](./versions/v1.2.md) | v1.3 이전 정식 v1.2 전문 보존 | 변경 전 규칙 비교·보존 |
 | [versions/v1.1.md](./versions/v1.1.md) | v1.2 개정 이전의 정식 v1.1 전문 보존 | 이전 규칙 비교·보존 |
 | [versions/v1.0.md](./versions/v1.0.md) | v1.0 확정 시점의 변경 전 원본 보관본 | 과거 버전 비교·보존 |
 
@@ -51,6 +52,17 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 > **참고:** GitHub 링크를 제공하는 것만으로 모든 AI 환경에서 파일을 자동으로 읽을 수 있는 것은 아닙니다. 문서에 접근할 수 없다면 Markdown 파일을 직접 첨부하세요. AI 개발 지침은 요약본이며 정식 아키텍처 문서를 우선합니다.
 
+## v1.3 선택 항목 보완 (2026-12-01)
+
+`guna-rentcar-web` 소스의 실제 사용 사례를 검토해 **선택된 A01·A02·A03·A04·A05·A06·A08·A11·A12만** 개인 아키텍처 규칙으로 보완했습니다.
+
+- **A01·A02:** 공용 UI도 하위 파일이 여럿이면 기능 폴더에 묶고, 페이지 전용→`common` 승격은 실제 의존성으로 판단합니다.
+- **A03·A04:** UI/Hook/Service/Utils/Lib와 API/외부 연동의 책임·서버 전용 경계를 정리합니다.
+- **A05·A06:** 기능용 ARIA/Label ID 연결, 실제 라우트·SEO·공개 상태와 Sitemap/링크 일치를 확인합니다.
+- **A08·A11·A12:** 개인정보·공개 API의 최소 보호, Client Component 경계, 코드와 현행 문서의 일치를 관리합니다.
+
+**미선택 A07·A09·A10은 변경하지 않았습니다.** `guna-rentcar-web`의 소스 파일은 이 저장소의 문서 패치로 이동·수정되지 않습니다. 직전 v1.2 전문은 [`versions/v1.2.md`](./versions/v1.2.md)에서 확인할 수 있습니다.
+
 ## v1.2 적용 구조 (v1.1 정정 포함)
 
 - 일반 화면은 `app/(page)/` Route Group을 사용하고, 페이지 조립은 각 라우트의 `page.tsx`가 직접 수행합니다. 단일 파일 섹션은 `_ui/home/second.tsx`, 관련 파일이 여러 개인 섹션은 `_ui/home/first/index.tsx`와 `_ui/home/first/feature-card.tsx`처럼 한 폴더로 묶습니다. `first.tsx`와 `first/`를 함께 만들지 않으며 `overview.tsx`·`section.tsx`도 기본 생성하지 않습니다.
@@ -74,7 +86,7 @@ GitHub 문서를 읽을 수 없다면 임의로 규칙을 추측하지 말고 �
 
 ## 버전 관리
 
-- 현재 정식 버전: **v1.2**
+- 현재 정식 버전: **v1.3**
 - 최신 규칙의 **고정 경로**는 `MY_DEVELOPMENT_ARCHITECTURE.md`, 최신 AI 지침의 고정 경로는 `AI_DEVELOPMENT_INSTRUCTIONS.md`입니다. 버전이 올라가도 파일명을 바꾸지 않습니다.
 - 이전 정식 버전은 `versions/vX.Y.md`에 원본으로 보존합니다. 또한 릴리스별 Git Tag(예: `v1.0`, `v1.1`)를 사용하면 당시 저장소 전체 상태를 다시 볼 수 있습니다.
 - 차기 버전 개정 시: 현재 문서 보관 → 최신 정식 문서 수정 → AI 지침과 README 동기화 → 보류 목록 갱신 → 커밋 및 태그 추가 순으로 진행합니다.
